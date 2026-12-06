@@ -1,3 +1,6 @@
+# Unreleased changes
+- Updated to OneConfig 1.11.0
+
 # 1.0.2
 - Updated to OneConfig 1.8.0
 - Added a mod toggle
