@@ -9,6 +9,7 @@ import org.polyfrost.oneconfig.api.config.v1.dsl.category
 import org.polyfrost.oneconfig.api.config.v1.dsl.visualizer
 import org.polyfrost.soundtweaks.SoundTweaks
 import org.polyfrost.soundtweaks.SoundTweaks.getSounds
+import org.polyfrost.soundtweaks.SoundTweaks.subtitleKey
 import org.polyfrost.soundtweaks.SoundTweaks.volumes
 
 class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Category.QOL) {
@@ -32,9 +33,14 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     @Suppress("UnstableApiUsage")
     override fun makeTree(): Tree {
         return super.makeTree().apply {
-            getSounds().forEach { (location, _) ->
+            val sounds = getSounds()
+            val subtitleKeys = sounds.mapValues { (_, events) -> subtitleKey(events) }
+            val sharedSubtitles = subtitleKeys.values.filterNotNull().groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+            sounds.forEach { (location, _) ->
                 val pathParts = location.path.split('.')
                 val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
+                val groupKey = if (location.namespace == "minecraft") GROUP_KEYS[pathParts.first()] else null
+                val titleKey = subtitleKeys[location]?.takeIf { it !in sharedSubtitles }
 
                 val optionTitle = if (pathParts.size > 1) {
                     pathParts.drop(1).joinToString(" ").toTitleCase()
@@ -54,6 +60,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         visualizer = Visualizer.SliderVisualizer::class.java
                         // thank you scope
                         this.category = groupName
+                        groupKey?.let { addMetadata("categoryKey", it) }
+                        titleKey?.let { addMetadata("titleKey", it) }
                         addMetadata("min", 0f)
                         addMetadata("max", 200f)
                         addMetadata("step", 0f)
@@ -61,6 +69,18 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                 )
             }
         }
+    }
+
+    private companion object {
+        val GROUP_KEYS = mapOf(
+            "ambient" to "soundCategory.ambient",
+            "block" to "soundCategory.block",
+            "music" to "soundCategory.music",
+            "music_disc" to "soundCategory.record",
+            "records" to "soundCategory.record",
+            "ui" to "soundCategory.ui",
+            "weather" to "soundCategory.weather",
+        )
     }
 
     private fun String.toTitleCase() = replace("_", " ")
