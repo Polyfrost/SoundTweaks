@@ -1,5 +1,6 @@
 package org.polyfrost.soundtweaks.config
 
+import net.minecraft.resources.Identifier
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Properties
 import org.polyfrost.oneconfig.api.config.v1.Tree
@@ -7,6 +8,7 @@ import org.polyfrost.oneconfig.api.config.v1.Visualizer
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.dsl.category
 import org.polyfrost.oneconfig.api.config.v1.dsl.visualizer
+import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.soundtweaks.SoundTweaks
 import org.polyfrost.soundtweaks.SoundTweaks.getSounds
 import org.polyfrost.soundtweaks.SoundTweaks.subtitleKey
@@ -35,12 +37,15 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         return super.makeTree().apply {
             val sounds = getSounds()
             val subtitleKeys = sounds.mapValues { (_, events) -> subtitleKey(events) }
-            val sharedSubtitles = subtitleKeys.values.filterNotNull().groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+            fun group(path: String) = path.substringBefore('.').let { GROUP_KEYS[it] ?: it }
+            fun label(location: Identifier, key: String) = group(location.path) to Platform.i18n().translateString(key)
+            val sharedLabels = subtitleKeys.mapNotNull { (location, key) -> key?.let { label(location, it) } }
+                .groupingBy { it }.eachCount().filterValues { it > 1 }.keys
             sounds.forEach { (location, _) ->
                 val pathParts = location.path.split('.')
                 val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
-                val groupKey = if (location.namespace == "minecraft") GROUP_KEYS[pathParts.first()] else null
-                val titleKey = subtitleKeys[location]?.takeIf { it !in sharedSubtitles }
+                val groupKey = GROUP_KEYS[pathParts.first()]
+                val titleKey = subtitleKeys[location]?.takeIf { label(location, it) !in sharedLabels }
 
                 val optionTitle = if (pathParts.size > 1) {
                     pathParts.drop(1).joinToString(" ").toTitleCase()
