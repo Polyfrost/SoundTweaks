@@ -36,16 +36,12 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     override fun makeTree(): Tree {
         return super.makeTree().apply {
             val sounds = getSounds()
-            val subtitleKeys = sounds.mapValues { (_, events) -> subtitleKey(events) }
-            fun group(path: String) = path.substringBefore('.').let { GROUP_KEYS[it] ?: it }
-            fun label(location: Identifier, key: String) = group(location.path) to Platform.i18n().translateString(key)
-            val sharedLabels = subtitleKeys.mapNotNull { (location, key) -> key?.let { label(location, it) } }
-                .groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+            val titleKeys = titleKeys(sounds)
             sounds.forEach { (location, _) ->
                 val pathParts = location.path.split('.')
                 val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
                 val groupKey = GROUP_KEYS[pathParts.first()]
-                val titleKey = subtitleKeys[location]?.takeIf { label(location, it) !in sharedLabels }
+                val titleKey = titleKeys[location]
 
                 val optionTitle = if (pathParts.size > 1) {
                     pathParts.drop(1).joinToString(" ").toTitleCase()
@@ -57,7 +53,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                     Properties.functional(
                         { volumes[location] ?: 100.0f },
                         { volumes[location] = it },
-                        location.toString().replace(":", "_").replace(".", "_"),
+                        propertyId(location),
                         optionTitle,
                         description = "Internal ID: $location",
                         type = Float::class.javaObjectType
@@ -75,6 +71,30 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
             }
         }
     }
+
+    fun refreshTitleKeys() {
+        val tree = tree ?: return
+        val sounds = getSounds().filterKeys { tree.getProp(propertyId(it)) != null }
+        val titleKeys = titleKeys(sounds)
+        for (location in sounds.keys) {
+            val node = tree.getProp(propertyId(location)) ?: continue
+            val key = titleKeys[location]
+            if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
+        }
+    }
+
+    private fun titleKeys(sounds: Map<Identifier, Any>): Map<Identifier, String> {
+        val subtitleKeys = sounds.mapValues { (_, events) -> subtitleKey(events) }
+        fun label(location: Identifier, key: String) =
+            location.path.substringBefore('.').let { GROUP_KEYS[it] ?: it } to Platform.i18n().translateString(key)
+        val sharedLabels = subtitleKeys.mapNotNull { (location, key) -> key?.let { label(location, it) } }
+            .groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        return buildMap {
+            for ((location, key) in subtitleKeys) if (key != null && label(location, key) !in sharedLabels) put(location, key)
+        }
+    }
+
+    private fun propertyId(location: Identifier) = location.toString().replace(":", "_").replace(".", "_")
 
     private companion object {
         val GROUP_KEYS = mapOf(

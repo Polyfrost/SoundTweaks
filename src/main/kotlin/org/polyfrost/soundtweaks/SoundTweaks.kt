@@ -33,10 +33,13 @@ object SoundTweaks : ModInitializer {
     }
 
     fun loadConfig() {
-        if (config == null) {
-            config = SoundTweaksConfig()
+        val existing = config
+        if (existing != null) {
+            existing.preload()
+            existing.refreshTitleKeys()
+            return
         }
-        config?.preload()
+        config = SoundTweaksConfig().also { it.preload() }
     }
 
     fun getSounds(): Map<Identifier, Any> {
