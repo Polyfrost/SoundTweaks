@@ -27,7 +27,7 @@ public class SoundEngineMixin {
     @WrapOperation(
         method = "calculateVolume(FLnet/minecraft/sounds/SoundSource;)F",
         //~ if >=26.4 'Lnet/minecraft/util/Mth;' -> 'Ljava/lang/Math;'
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", ordinal = 0)
+        at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F", ordinal = 0)
     )
     private float soundtweaks$uncapVolume(float f, float g, float h, Operation<Float> original) {
         //?}
