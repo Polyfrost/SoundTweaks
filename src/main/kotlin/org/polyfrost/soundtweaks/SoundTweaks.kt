@@ -2,6 +2,10 @@ package org.polyfrost.soundtweaks
 
 import net.fabricmc.api.ModInitializer
 import net.minecraft.client.Minecraft
+//? if > 1.8.9 {
+import net.minecraft.client.sounds.WeighedSoundEvents
+import net.minecraft.network.chat.contents.TranslatableContents
+//?}
 import net.minecraft.resources.Identifier
 import org.polyfrost.oneconfig.api.event.v1.EventManager
 import org.polyfrost.oneconfig.api.event.v1.events.InitializationEvent
@@ -29,10 +33,13 @@ object SoundTweaks : ModInitializer {
     }
 
     fun loadConfig() {
-        if (config == null) {
-            config = SoundTweaksConfig()
+        val existing = config
+        if (existing != null) {
+            existing.preload()
+            existing.refreshTitleKeys()
+            return
         }
-        config?.preload()
+        config = SoundTweaksConfig().also { it.preload() }
     }
 
     fun getSounds(): Map<Identifier, Any> {
@@ -42,6 +49,14 @@ object SoundTweaks : ModInitializer {
         /*return (registry as SoundRegistryAccessor).sounds
         *///?} else {
          return registry
+        //?}
+    }
+
+    fun subtitleKey(events: Any): String? {
+        //? if 1.8.9 {
+        /*return null
+        *///?} else {
+        return ((events as? WeighedSoundEvents)?.subtitle?.contents as? TranslatableContents)?.key
         //?}
     }
 }
