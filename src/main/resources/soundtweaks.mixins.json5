@@ -7,6 +7,8 @@
         //? if 1.8.9 {
         /*"SoundRegistryAccessor",
         "SoundManagerMixin",
+        "BlockItemMixin",
+        "ClientPacketListenerMixin",
         *///?}
         "AbstractSoundInstanceMixin",
         "SoundEngineMixin",
