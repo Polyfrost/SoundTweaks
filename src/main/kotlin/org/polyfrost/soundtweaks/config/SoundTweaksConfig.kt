@@ -48,7 +48,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         { volumes[location] = it },
                         location.toString().replace(":", "_").replace(".", "_"),
                         optionTitle,
-                        description = "Internal ID: $location",
+                        description = "Volume in %. 100 is normal.",
                         type = Float::class.javaObjectType
                     ).apply {
                         visualizer = Visualizer.SliderVisualizer::class.java
