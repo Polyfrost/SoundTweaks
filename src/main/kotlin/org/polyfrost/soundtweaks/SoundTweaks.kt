@@ -2,25 +2,20 @@ package org.polyfrost.soundtweaks
 
 import net.fabricmc.api.ModInitializer
 import net.minecraft.client.Minecraft
-//? if > 1.8.9 {
-import net.minecraft.client.sounds.WeighedSoundEvents
+//? if > 1.8.9
 import net.minecraft.network.chat.contents.TranslatableContents
-//?}
 import net.minecraft.resources.Identifier
 import org.apache.logging.log4j.LogManager
+import org.apache.logging.log4j.Logger
 import org.polyfrost.oneconfig.api.event.v1.EventManager
-import org.polyfrost.oneconfig.api.event.v1.events.InitializationEvent
 import org.polyfrost.oneconfig.api.event.v1.events.ResourceFinishedLoading
 import org.polyfrost.oneconfig.api.event.v1.events.ScreenOpenEvent
 import org.polyfrost.soundtweaks.config.SoundTweaksConfig
-import org.polyfrost.soundtweaks.mixins.SoundManagerAccessor
-//? if 1.8.9
-//import org.polyfrost.soundtweaks.mixins.SoundRegistryAccessor
 
 object SoundTweaks : ModInitializer {
-    val LOGGER = LogManager.getLogger("SoundTweaks")
-    const val ID = "@MOD_ID@"
-    const val NAME = "@MOD_NAME@"
+    val LOGGER: Logger = LogManager.getLogger("SoundTweaks")
+    const val ID = "soundtweaks"
+    const val NAME = "SoundTweaks"
 
     @JvmStatic
     var config: SoundTweaksConfig? = null
@@ -46,21 +41,19 @@ object SoundTweaks : ModInitializer {
         config = SoundTweaksConfig().also { it.preload() }
     }
 
-    fun getSounds(): Map<Identifier, Any> {
+    fun getSounds(): Collection<Identifier> {
         val soundManager = Minecraft.getInstance().soundManager
-        val registry = (soundManager as? SoundManagerAccessor)?.registry ?: return mutableMapOf()
         //? if 1.8.9 {
-        /*return (registry as SoundRegistryAccessor).sounds
-        *///?} else {
-         return registry
-        //?}
+        /*return soundManager.registry.keySet()
+        *///?} else
+        return soundManager.availableSounds
     }
 
-    fun subtitleKey(events: Any): String? {
+    fun subtitleKey(location: Identifier): String? {
         //? if 1.8.9 {
         /*return null
         *///?} else {
-        return ((events as? WeighedSoundEvents)?.subtitle?.contents as? TranslatableContents)?.key
+        return (Minecraft.getInstance().soundManager.getSoundEvent(location)?.subtitle?.contents as? TranslatableContents)?.key
         //?}
     }
 }
