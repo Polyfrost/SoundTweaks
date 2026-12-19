@@ -1,9 +1,6 @@
 package org.polyfrost.soundtweaks.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-//? if 1.8.9 {
-/*import net.minecraft.client.sound.instance.AbstractSoundInstance;
-*///?} else
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.resources.Identifier;
 import org.polyfrost.soundtweaks.SoundTweaks;

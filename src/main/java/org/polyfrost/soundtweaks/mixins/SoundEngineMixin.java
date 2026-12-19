@@ -2,9 +2,6 @@ package org.polyfrost.soundtweaks.mixins;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-//? if 1.8.9 {
-/*import net.minecraft.client.sound.system.SoundEngine;
-*///?} else
 import net.minecraft.client.sounds.SoundEngine;
 import org.polyfrost.soundtweaks.SoundTweaks;
 import org.spongepowered.asm.mixin.Mixin;
