@@ -4,6 +4,3 @@ mod.version = "1.0.3"
 
 publish.modrinth = "7hJZhArg"
 publish.curseforge = "1740840"
-
-["1.21.1"]
-mod.mc_releases = ["1.21", "1.21.1"]
