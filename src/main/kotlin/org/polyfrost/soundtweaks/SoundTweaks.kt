@@ -4,16 +4,12 @@ import net.fabricmc.api.ModInitializer
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
 import org.polyfrost.oneconfig.api.event.v1.EventManager
-import org.polyfrost.oneconfig.api.event.v1.events.InitializationEvent
 import org.polyfrost.oneconfig.api.event.v1.events.ResourceFinishedLoading
 import org.polyfrost.soundtweaks.config.SoundTweaksConfig
-import org.polyfrost.soundtweaks.mixins.SoundManagerAccessor
-//? if 1.8.9
-//import org.polyfrost.soundtweaks.mixins.SoundRegistryAccessor
 
 object SoundTweaks : ModInitializer {
-    const val ID = "@MOD_ID@"
-    const val NAME = "@MOD_NAME@"
+    const val ID = "soundtweaks"
+    const val NAME = "SoundTweaks"
 
     @JvmStatic
     var config: SoundTweaksConfig? = null
@@ -35,13 +31,11 @@ object SoundTweaks : ModInitializer {
         config?.preload()
     }
 
-    fun getSounds(): Map<Identifier, Any> {
+    fun getSounds(): Collection<Identifier> {
         val soundManager = Minecraft.getInstance().soundManager
-        val registry = (soundManager as? SoundManagerAccessor)?.registry ?: return mutableMapOf()
         //? if 1.8.9 {
-        /*return (registry as SoundRegistryAccessor).sounds
-        *///?} else {
-         return registry
-        //?}
+        /*return soundManager.registry.keySet()
+        *///?} else
+        return soundManager.availableSounds
     }
 }

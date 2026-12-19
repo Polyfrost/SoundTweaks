@@ -18,9 +18,6 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     )
     var enabled = true
 
-    // TODO: Debug the below (does it still happen?)
-    // This shit does not safe/load correctly and idfk how
-    // might have something to do with @JvmField
     @Switch(
         title = "Remove Volume Cap",
         description = "Allows sounds to bypass Minecraft's 100% volume limit.\nAlready played sounds require a restart to become louder.",
@@ -29,10 +26,9 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     @JvmField
     var removeVolumeCap: Boolean = false
 
-    @Suppress("UnstableApiUsage")
     override fun makeTree(): Tree {
         return super.makeTree().apply {
-            getSounds().forEach { (location, _) ->
+            getSounds().forEach { location ->
                 val pathParts = location.path.split('.')
                 val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
 

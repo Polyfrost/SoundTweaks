@@ -1,26 +1,18 @@
 plugins {
     id("dev.kikugie.stonecutter")
+    id("org.polyfrost.mod.root")
 }
 
-stonecutter active "26.4" /* [SC] DO NOT EDIT */
+stonecutter active "26.4-fabric" /* [SC] DO NOT EDIT */
+
+polyfrost {
+    format { ratchetFrom = "origin/master" }
+}
 
 stonecutter parameters {
     replacements {
-        string(current.parsed > "1.8.9") {
-            replace("net.minecraft.resource", "net.minecraft.resources")
-        }
-
-        string(current.parsed <= "1.8.9" || current.parsed >= "1.21.11") {
+        string(eval(current.version, ">= 1.21.11")) {
             replace("ResourceLocation", "Identifier")
         }
-
-        string(current.parsed >= "26.1") {
-            replace("classTweaker v2 named", "classTweaker v2 official")
-        }
     }
-}
-
-stonecutter tasks {
-    order("publishModrinth")
-    order("publishCurseforge")
 }
