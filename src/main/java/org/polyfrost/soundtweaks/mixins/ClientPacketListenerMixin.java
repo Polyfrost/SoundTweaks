@@ -15,7 +15,7 @@ public class ClientPacketListenerMixin {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld;playSound(DDDLjava/lang/String;FFZ)V")
     )
     private boolean soundtweaks$dropPredictedEcho(ClientWorld world, double x, double y, double z, String sound, float volume, float pitch, boolean ignoreDistance) {
-        return !SoundPredictor.consumeEcho(sound, x, y, z);
+        return !SoundPredictor.consumeEcho(sound, x, y, z, volume, pitch);
     }
 }
 *///?}
