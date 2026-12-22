@@ -8,18 +8,17 @@ import java.util.Iterator;
  */
 public final class SoundPredictor {
     static final long ECHO_WINDOW_MS = 2000;
-    private static final double RADIUS_SQ = 0.5 * 0.5;
 
     private static final SoundPredictor INSTANCE = new SoundPredictor();
 
     private final ArrayDeque<Prediction> pending = new ArrayDeque<>();
 
     public static void predict(String sound, double x, double y, double z, double clickedX, double clickedY, double clickedZ, float volume, float pitch) {
-        INSTANCE.predict(sound, x, y, z, clickedX, clickedY, clickedZ, volume, pitch, System.currentTimeMillis());
+        INSTANCE.predict(sound, x, y, z, clickedX, clickedY, clickedZ, volume, pitch, System.nanoTime() / 1_000_000);
     }
 
     public static boolean consumeEcho(String sound, double x, double y, double z, float volume, float pitch) {
-        return INSTANCE.consume(sound, x, y, z, volume, pitch, System.currentTimeMillis());
+        return INSTANCE.consume(sound, x, y, z, volume, pitch, System.nanoTime() / 1_000_000);
     }
 
     synchronized void predict(String sound, double x, double y, double z, double clickedX, double clickedY, double clickedZ, float volume, float pitch, long now) {
@@ -32,16 +31,12 @@ public final class SoundPredictor {
         for (Iterator<Prediction> it = pending.iterator(); it.hasNext(); ) {
             Prediction p = it.next();
             if (p.sound.equals(sound) && p.volume == volume && p.packetPitch == Math.round(pitch * 63)
-                && (near(p.x - x, p.y - y, p.z - z) || near(p.clickedX - x, p.clickedY - y, p.clickedZ - z))) {
+                && (p.x == x && p.y == y && p.z == z || p.clickedX == x && p.clickedY == y && p.clickedZ == z)) {
                 it.remove();
                 return true;
             }
         }
         return false;
-    }
-
-    private static boolean near(double dx, double dy, double dz) {
-        return dx * dx + dy * dy + dz * dz <= RADIUS_SQ;
     }
 
     private void expire(long now) {

@@ -67,9 +67,11 @@ class SoundPredictorTest {
     }
 
     @Test
-    fun `packet position rounding still matches`() {
+    fun `sound off the block centre still plays`() {
         place(-3.5)
-        assertTrue(echo(-3.5 + 0.0625))
+        assertFalse(echo(-3.5 + 0.125))
+        assertFalse(echo(-4.5 + 0.125))
+        assertTrue(echo(-3.5))
     }
 
     @Test
