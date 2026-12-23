@@ -13,6 +13,7 @@
     "contributors": [
         "Yedel"
     ],
+    "license": "LicenseRef-GPL-3.0-with-Minecraft-Linking-Exception",
     "environment": "client",
     "entrypoints": {
         "main": [
