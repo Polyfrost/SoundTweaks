@@ -4,3 +4,4 @@ mod.version = "1.0.4"
 
 publish.modrinth = "7hJZhArg"
 publish.curseforge = "1740840"
+publish.github = "Polyfrost/SoundTweaks"
