@@ -88,14 +88,15 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                 )
                 put(
                     Properties.dummy(
-                        "preview:${propertyId(location)}",
-                        "Preview $optionTitle",
+                        previewId(location),
+                        optionTitle,
                         description = "Plays $location at the given volume and default pitch.",
                     ).apply {
                         visualizer = Visualizer.ButtonVisualizer::class.java
                         this.category = groupName
                         subcategory = modName
                         groupKey?.let { addMetadata("categoryKey", it) }
+                        titleKey?.let { addMetadata("titleKey", it) }
                         addMetadata("text", "Preview")
                         addMetadata("runnable", Runnable {
                             runCatching { playPreview(location) }.onFailure {
@@ -130,9 +131,11 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         val sounds = getSounds().filterKeys { tree.getProp(propertyId(it)) != null }
         val titleKeys = titleKeys(sounds)
         for (location in sounds.keys) {
-            val node = tree.getProp(propertyId(location)) ?: continue
             val key = titleKeys[location]
-            if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
+            for (id in listOf(propertyId(location), previewId(location))) {
+                val node = tree.getProp(id) ?: continue
+                if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
+            }
         }
     }
 
@@ -148,6 +151,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     }
 
     private fun propertyId(location: Identifier) = location.toString().replace(":", "_").replace(".", "_")
+
+    private fun previewId(location: Identifier) = "preview:${propertyId(location)}"
 
     private companion object {
         val GROUP_KEYS = mapOf(
