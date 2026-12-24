@@ -1,5 +1,9 @@
 package org.polyfrost.soundtweaks.config
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 //? if > 1.8.9 {
@@ -12,6 +16,8 @@ import net.minecraft.client.sound.instance.SoundInstance
 import net.minecraft.resources.Identifier
 //? if > 1.8.9
 import net.minecraft.sounds.SoundSource
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.TextButton
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Properties
 import org.polyfrost.oneconfig.api.config.v1.Tree
@@ -19,7 +25,6 @@ import org.polyfrost.oneconfig.api.config.v1.Visualizer
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.dsl.category
 import org.polyfrost.oneconfig.api.config.v1.dsl.subcategory
-import org.polyfrost.oneconfig.api.config.v1.dsl.visualizer
 import org.polyfrost.oneconfig.api.notifications.v1.Notifications
 import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.soundtweaks.SoundTweaks
@@ -75,7 +80,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         description = "Internal ID: $location",
                         type = Float::class.javaObjectType
                     ).apply {
-                        visualizer = Visualizer.SliderVisualizer::class.java
+                        addMetadata("visualizer", previewSlider(location))
                         // thank you scope
                         this.category = groupName
                         subcategory = modName
@@ -86,27 +91,20 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         addMetadata("step", 0f)
                     }
                 )
-                put(
-                    Properties.dummy(
-                        previewId(location),
-                        optionTitle,
-                        description = "Plays $location at the given volume and default pitch.",
-                    ).apply {
-                        visualizer = Visualizer.ButtonVisualizer::class.java
-                        this.category = groupName
-                        subcategory = modName
-                        groupKey?.let { addMetadata("categoryKey", it) }
-                        titleKey?.let { addMetadata("titleKey", it) }
-                        addMetadata("text", "Preview")
-                        addMetadata("runnable", Runnable {
-                            runCatching { playPreview(location) }.onFailure {
-                                Notifications.error("SoundTweaks", "Failed to play sound $location")
-                                SoundTweaks.LOGGER.warn("Failed to play sound {}", location, it)
-                            }
-                        })
-                    }
-                )
             }
+        }
+    }
+
+    @OptIn(ExperimentalDesignUiApi::class)
+    private fun previewSlider(location: Identifier) = Visualizer { prop ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Visualizer[Visualizer.SliderVisualizer::class.java]?.visualize(prop)
+            TextButton("Preview", {
+                runCatching { playPreview(location) }.onFailure {
+                    Notifications.error("SoundTweaks", "Failed to play sound $location")
+                    SoundTweaks.LOGGER.warn("Failed to play sound {}", location, it)
+                }
+            })
         }
     }
 
@@ -131,11 +129,9 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         val sounds = getSounds().filterKeys { tree.getProp(propertyId(it)) != null }
         val titleKeys = titleKeys(sounds)
         for (location in sounds.keys) {
+            val node = tree.getProp(propertyId(location)) ?: continue
             val key = titleKeys[location]
-            for (id in listOf(propertyId(location), previewId(location))) {
-                val node = tree.getProp(id) ?: continue
-                if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
-            }
+            if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
         }
     }
 
@@ -151,8 +147,6 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     }
 
     private fun propertyId(location: Identifier) = location.toString().replace(":", "_").replace(".", "_")
-
-    private fun previewId(location: Identifier) = "preview:${propertyId(location)}"
 
     private companion object {
         val GROUP_KEYS = mapOf(
