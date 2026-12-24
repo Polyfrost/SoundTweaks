@@ -1,5 +1,6 @@
 package org.polyfrost.soundtweaks.config
 
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.resources.Identifier
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Properties
@@ -7,6 +8,7 @@ import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Visualizer
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.dsl.category
+import org.polyfrost.oneconfig.api.config.v1.dsl.subcategory
 import org.polyfrost.oneconfig.api.config.v1.dsl.visualizer
 import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.soundtweaks.SoundTweaks
@@ -37,7 +39,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         return super.makeTree().apply {
             val sounds = getSounds()
             val titleKeys = titleKeys(sounds)
-            sounds.forEach { (location, _) ->
+            sounds.keys.sortedBy { it.namespace != "minecraft" }.forEach { location ->
                 val pathParts = location.path.split('.')
                 val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
                 val groupKey = GROUP_KEYS[pathParts.first()]
@@ -61,6 +63,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         visualizer = Visualizer.SliderVisualizer::class.java
                         // thank you scope
                         this.category = groupName
+                        subcategory = FabricLoader.getInstance().getModContainer(location.namespace).orElse(null)?.metadata?.name ?: location.namespace.toTitleCase()
                         groupKey?.let { addMetadata("categoryKey", it) }
                         titleKey?.let { addMetadata("titleKey", it) }
                         addMetadata("min", 0f)
