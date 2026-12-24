@@ -1,7 +1,17 @@
 package org.polyfrost.soundtweaks.config
 
 import net.fabricmc.loader.api.FabricLoader
+import net.minecraft.client.Minecraft
+//? if > 1.8.9 {
+import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.client.resources.sounds.SoundInstance
+//?} else {
+/*import net.minecraft.client.sound.instance.SimpleSoundInstance
+import net.minecraft.client.sound.instance.SoundInstance
+*///?}
 import net.minecraft.resources.Identifier
+//? if > 1.8.9
+import net.minecraft.sounds.SoundSource
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Properties
 import org.polyfrost.oneconfig.api.config.v1.Tree
@@ -10,6 +20,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.dsl.category
 import org.polyfrost.oneconfig.api.config.v1.dsl.subcategory
 import org.polyfrost.oneconfig.api.config.v1.dsl.visualizer
+import org.polyfrost.oneconfig.api.notifications.v1.Notifications
 import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.soundtweaks.SoundTweaks
 import org.polyfrost.soundtweaks.SoundTweaks.getSounds
@@ -34,6 +45,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     @JvmField
     var removeVolumeCap: Boolean = false
 
+    private var preview: SoundInstance? = null
+
     @Suppress("UnstableApiUsage")
     override fun makeTree(): Tree {
         return super.makeTree().apply {
@@ -44,6 +57,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                 val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
                 val groupKey = GROUP_KEYS[pathParts.first()]
                 val titleKey = titleKeys[location]
+
+                val modName = FabricLoader.getInstance().getModContainer(location.namespace).orElse(null)?.metadata?.name ?: location.namespace.toTitleCase()
 
                 val optionTitle = if (pathParts.size > 1) {
                     pathParts.drop(1).joinToString(" ").toTitleCase()
@@ -63,7 +78,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         visualizer = Visualizer.SliderVisualizer::class.java
                         // thank you scope
                         this.category = groupName
-                        subcategory = FabricLoader.getInstance().getModContainer(location.namespace).orElse(null)?.metadata?.name ?: location.namespace.toTitleCase()
+                        subcategory = modName
                         groupKey?.let { addMetadata("categoryKey", it) }
                         titleKey?.let { addMetadata("titleKey", it) }
                         addMetadata("min", 0f)
@@ -71,8 +86,44 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         addMetadata("step", 0f)
                     }
                 )
+                put(
+                    Properties.dummy(
+                        previewId(location),
+                        optionTitle,
+                        description = "Plays $location at the given volume and default pitch.",
+                    ).apply {
+                        visualizer = Visualizer.ButtonVisualizer::class.java
+                        this.category = groupName
+                        subcategory = modName
+                        groupKey?.let { addMetadata("categoryKey", it) }
+                        titleKey?.let { addMetadata("titleKey", it) }
+                        addMetadata("text", "Preview")
+                        addMetadata("runnable", Runnable {
+                            runCatching { playPreview(location) }.onFailure {
+                                Notifications.error("SoundTweaks", "Failed to play sound $location")
+                                SoundTweaks.LOGGER.warn("Failed to play sound {}", location, it)
+                            }
+                        })
+                    }
+                )
             }
         }
+    }
+
+    private fun playPreview(location: Identifier) {
+        stopPreview()
+        //? if > 1.8.9 {
+        val instance = SimpleSoundInstance(location, SoundSource.MASTER, 1f, 1f, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true)
+        //?} else {
+        /*val instance = SimpleSoundInstance.of(location)
+        *///?}
+        preview = instance
+        Minecraft.getInstance().soundManager.play(instance)
+    }
+
+    fun stopPreview() {
+        preview?.let { Minecraft.getInstance().soundManager.stop(it) }
+        preview = null
     }
 
     fun refreshTitleKeys() {
@@ -80,9 +131,11 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         val sounds = getSounds().filterKeys { tree.getProp(propertyId(it)) != null }
         val titleKeys = titleKeys(sounds)
         for (location in sounds.keys) {
-            val node = tree.getProp(propertyId(location)) ?: continue
             val key = titleKeys[location]
-            if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
+            for (id in listOf(propertyId(location), previewId(location))) {
+                val node = tree.getProp(id) ?: continue
+                if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
+            }
         }
     }
 
@@ -98,6 +151,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     }
 
     private fun propertyId(location: Identifier) = location.toString().replace(":", "_").replace(".", "_")
+
+    private fun previewId(location: Identifier) = "preview:${propertyId(location)}"
 
     private companion object {
         val GROUP_KEYS = mapOf(
