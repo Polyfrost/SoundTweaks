@@ -1,3 +1,8 @@
+# 1.0.4
+- Added a Preview button next to each sound's slider
+- Sounds are now grouped by the mod they come from
+- Sound tabs and names now follow your game language
+
 # 1.0.3
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
