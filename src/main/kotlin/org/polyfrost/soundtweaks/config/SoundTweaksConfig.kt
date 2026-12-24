@@ -1,7 +1,7 @@
 package org.polyfrost.soundtweaks.config
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import net.fabricmc.loader.api.FabricLoader
@@ -97,7 +97,11 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
 
     @OptIn(ExperimentalDesignUiApi::class)
     private fun previewSlider(location: Identifier) = Visualizer { prop ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Visualizer[Visualizer.SliderVisualizer::class.java]?.visualize(prop)
             TextButton("Preview", {
                 runCatching { playPreview(location) }.onFailure {
