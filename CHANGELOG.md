@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added Instant Block Place Sounds on 1.8.9, which plays your block place sounds without waiting for the server
+
 ### Changed
 
 - Updated to OneConfig 1.12.1
