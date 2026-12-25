@@ -6,9 +6,14 @@
     "authors": [
         "Polyfrost", "j10a1n15"
     ],
+    "contact": {
+        "sources": "https://github.com/Polyfrost/SoundTweaks",
+        "issues": "https://github.com/Polyfrost/SoundTweaks/issues"
+    },
     "contributors": [
         "Yedel"
     ],
+    "license": "LicenseRef-GPL-3.0-with-Minecraft-Linking-Exception",
     "environment": "client",
     "entrypoints": {
         "main": [
@@ -18,13 +23,21 @@
             }
         ]
     },
+    "accessWidener": "soundtweaks.ct",
     "mixins": [
-        "soundtweaks.mixins.json5"
+        "soundtweaks.mixins.json"
     ],
     "depends": {
         "minecraft": "${minecraft_version_range}",
         "fabricloader": ">=${loader_version}",
         "fabric-language-kotlin": "*",
         "oneconfigv1": ">=${oneconfig_version}"
+    },
+    "custom": {
+        "modmenu": {
+            "links": {
+                "modmenu.discord": "https://discord.gg/polyfrost"
+            }
+        }
     }
 }
