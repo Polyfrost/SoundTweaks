@@ -28,7 +28,7 @@ import org.polyfrost.soundtweaks.SoundTweaks.getSounds
 import org.polyfrost.soundtweaks.SoundTweaks.subtitleKey
 import org.polyfrost.soundtweaks.SoundTweaks.volumes
 
-class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Category.QOL) {
+class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", "/assets/soundtweaks/soundtweaks_dark.svg", SoundTweaks.NAME, Category.QOL) {
     @Switch(
         title = "Enabled",
         subcategory = "General"

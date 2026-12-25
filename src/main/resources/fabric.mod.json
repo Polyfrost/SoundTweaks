@@ -3,6 +3,7 @@
     "id": "${mod_id}",
     "name": "${mod_name}",
     "version": "${mod_version}",
+    "icon": "icon.png",
     "authors": [
         "Polyfrost", "j10a1n15"
     ],
