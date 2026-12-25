@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated to OneConfig 1.12.1
 - Raised the minimum Fabric Loader version to 0.19.5
 
+### Fixed
+
+- Fixed sounds from a newly enabled resource pack having no slider until the game was restarted
+
 ## [1.0.4] - 2026-12-24
 
 ### Added

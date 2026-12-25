@@ -16,6 +16,7 @@ import org.polyfrost.design.ui.ExperimentalDesignUiApi
 import org.polyfrost.design.ui.components.TextButton
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Properties
+import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Visualizer
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
@@ -58,42 +59,49 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         return super.makeTree().apply {
             val sounds = getSounds()
             val titleKeys = titleKeys(sounds)
-            sounds.sortedBy { it.namespace != "minecraft" }.forEach { location ->
-                val pathParts = location.path.split('.')
-                val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
-                val groupKey = GROUP_KEYS[pathParts.first()]
-                val titleKey = titleKeys[location]
-
-                val modName = FabricLoader.getInstance().getModContainer(location.namespace).orElse(null)?.metadata?.name ?: location.namespace.toTitleCase()
-
-                val optionTitle = if (pathParts.size > 1) {
-                    pathParts.drop(1).joinToString(" ").toTitleCase()
-                } else {
-                    location.path.toTitleCase()
-                }
-
-                put(
-                    Properties.functional(
-                        { volumes[location] ?: 100.0f },
-                        { volumes[location] = it },
-                        propertyId(location),
-                        optionTitle,
-                        description = "Internal ID: $location",
-                        type = Float::class.javaObjectType
-                    ).apply {
-                        addMetadata("visualizer", previewSlider(location))
-                        // thank you scope
-                        this.category = groupName
-                        subcategory = modName
-                        groupKey?.let { addMetadata("categoryKey", it) }
-                        titleKey?.let { addMetadata("titleKey", it) }
-                        addMetadata("min", 0f)
-                        addMetadata("max", 200f)
-                        addMetadata("step", 0f)
-                    }
-                )
-            }
+            sounds.sortedBy { it.namespace != "minecraft" }.forEach { put(volumeProperty(it, titleKeys[it])) }
         }
+    }
+
+    private fun volumeProperty(location: Identifier, titleKey: String?): Property<*> {
+        val pathParts = location.path.split('.')
+        val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
+        val groupKey = GROUP_KEYS[pathParts.first()]
+
+        val modName = FabricLoader.getInstance().getModContainer(location.namespace).orElse(null)?.metadata?.name ?: location.namespace.toTitleCase()
+
+        val optionTitle = if (pathParts.size > 1) {
+            pathParts.drop(1).joinToString(" ").toTitleCase()
+        } else {
+            location.path.toTitleCase()
+        }
+
+        return Properties.functional(
+            { volumes[location] ?: DEFAULT_VOLUME },
+            { volumes[location] = it },
+            propertyId(location),
+            optionTitle,
+            description = "Internal ID: $location",
+            type = Float::class.javaObjectType
+        ).apply {
+            addMetadata("visualizer", previewSlider(location))
+            // thank you scope
+            this.category = groupName
+            subcategory = modName
+            groupKey?.let { addMetadata("categoryKey", it) }
+            titleKey?.let { addMetadata("titleKey", it) }
+            // OneConfig only captures defaults for sounds that exist when the config is built
+            addMetadata("default", DEFAULT_VOLUME)
+            addMetadata("min", 0f)
+            addMetadata("max", 200f)
+            addMetadata("step", 0f)
+        }
+    }
+
+    override fun restoreDefaults() {
+        super.restoreDefaults()
+        // OneConfig's copy of the defaults lacks sounds added after the config was built
+        volumes.clear()
     }
 
     @OptIn(ExperimentalDesignUiApi::class)
@@ -129,14 +137,21 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         preview = null
     }
 
-    fun refreshTitleKeys() {
+    fun refreshSounds() {
         val tree = tree ?: return
-        val sounds = getSounds().filter { tree.getProp(propertyId(it)) != null }
+        val sounds = getSounds()
         val titleKeys = titleKeys(sounds)
         for (location in sounds) {
-            val node = tree.getProp(propertyId(location)) ?: continue
             val key = titleKeys[location]
-            if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
+            val node: Property<*>? = tree.getProp(propertyId(location))
+            // an option without a slider only holds the saved volume of a sound that was missing until now
+            if (node?.getMetadata<Any>("visualizer") == null) {
+                tree.put(volumeProperty(location, key))
+            } else if (key != null) {
+                node.addMetadata("titleKey", key)
+            } else {
+                node.removeMetadata("titleKey")
+            }
         }
     }
 
@@ -154,6 +169,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     private fun propertyId(location: Identifier) = location.toString().replace(":", "_").replace(".", "_")
 
     private companion object {
+        const val DEFAULT_VOLUME = 100f
+
         val GROUP_KEYS = mapOf(
             "ambient" to "soundCategory.ambient",
             "block" to "soundCategory.block",
