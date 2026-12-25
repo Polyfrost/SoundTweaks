@@ -69,7 +69,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
                         { volumes[location] = it },
                         propertyId(location),
                         optionTitle,
-                        description = "Internal ID: $location",
+                        description = "Volume in %. 100 is normal.",
                         type = Float::class.javaObjectType
                     ).apply {
                         addMetadata("visualizer", previewSlider(location))
