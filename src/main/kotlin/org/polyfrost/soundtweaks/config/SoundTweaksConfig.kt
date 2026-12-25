@@ -139,11 +139,12 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
         val titleKeys = titleKeys(sounds)
         for (location in sounds) {
             val key = titleKeys[location]
-            val node: Property<*>? = tree.getProp(propertyId(location))
+            val id = propertyId(location)
+            val node: Property<*>? = tree.getProp(id)
             // an option without a slider only holds the saved volume of a sound that was missing until now
             if (node?.getMetadata<Any>("visualizer") == null) {
                 // like OneConfig does at startup, drop a saved value that isn't a volume
-                if (node != null && node.get() !is Number) tree.remove(node.id)
+                if (node?.get() !is Number) tree.remove(id)
                 tree.put(volumeProperty(location, key))
             } else if (key != null) {
                 node.addMetadata("titleKey", key)
