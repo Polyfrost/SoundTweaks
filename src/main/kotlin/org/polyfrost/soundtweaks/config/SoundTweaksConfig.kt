@@ -6,13 +6,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
-//? if > 1.8.9 {
+//~ if 1.8.9 'client.resources.sounds.Simple' -> 'client.sound.instance.Simple'
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.client.resources.sounds.SoundInstance
-//?} else {
-/*import net.minecraft.client.sound.instance.SimpleSoundInstance
-import net.minecraft.client.sound.instance.SoundInstance
-*///?}
 import net.minecraft.resources.Identifier
 //? if > 1.8.9
 import net.minecraft.sounds.SoundSource
@@ -39,9 +35,6 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     )
     var enabled = true
 
-    // TODO: Debug the below (does it still happen?)
-    // This shit does not safe/load correctly and idfk how
-    // might have something to do with @JvmField
     @Switch(
         title = "Remove Volume Cap",
         description = "Allows sounds to bypass Minecraft's 100% volume limit.\nAlready played sounds require a restart to become louder.",
@@ -52,12 +45,11 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
 
     private var preview: SoundInstance? = null
 
-    @Suppress("UnstableApiUsage")
     override fun makeTree(): Tree {
         return super.makeTree().apply {
             val sounds = getSounds()
             val titleKeys = titleKeys(sounds)
-            sounds.keys.sortedBy { it.namespace != "minecraft" }.forEach { location ->
+            sounds.sortedBy { it.namespace != "minecraft" }.forEach { location ->
                 val pathParts = location.path.split('.')
                 val groupName = pathParts.firstOrNull()?.toTitleCase() ?: "General"
                 val groupKey = GROUP_KEYS[pathParts.first()]
@@ -130,17 +122,17 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
 
     fun refreshTitleKeys() {
         val tree = tree ?: return
-        val sounds = getSounds().filterKeys { tree.getProp(propertyId(it)) != null }
+        val sounds = getSounds().filter { tree.getProp(propertyId(it)) != null }
         val titleKeys = titleKeys(sounds)
-        for (location in sounds.keys) {
+        for (location in sounds) {
             val node = tree.getProp(propertyId(location)) ?: continue
             val key = titleKeys[location]
             if (key != null) node.addMetadata("titleKey", key) else node.removeMetadata("titleKey")
         }
     }
 
-    private fun titleKeys(sounds: Map<Identifier, Any>): Map<Identifier, String> {
-        val subtitleKeys = sounds.mapValues { (_, events) -> subtitleKey(events) }
+    private fun titleKeys(sounds: Collection<Identifier>): Map<Identifier, String> {
+        val subtitleKeys = sounds.associateWith(::subtitleKey)
         fun label(location: Identifier, key: String) =
             location.path.substringBefore('.').let { GROUP_KEYS[it] ?: it } to Platform.i18n().translateString(key)
         val sharedLabels = subtitleKeys.mapNotNull { (location, key) -> key?.let { label(location, it) } }
