@@ -56,6 +56,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     private var preview: SoundInstance? = null
 
     override fun makeTree(): Tree {
+        // the options of another profile are built from these, and it may have no volume saved for every sound
+        volumes.clear()
         return super.makeTree().apply {
             val sounds = getSounds()
             val titleKeys = titleKeys(sounds)
@@ -96,12 +98,6 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
             addMetadata("max", 200f)
             addMetadata("step", 0f)
         }
-    }
-
-    override fun restoreDefaults() {
-        super.restoreDefaults()
-        // OneConfig's copy of the defaults lacks sounds added after the config was built
-        volumes.clear()
     }
 
     @OptIn(ExperimentalDesignUiApi::class)
@@ -146,6 +142,8 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
             val node: Property<*>? = tree.getProp(propertyId(location))
             // an option without a slider only holds the saved volume of a sound that was missing until now
             if (node?.getMetadata<Any>("visualizer") == null) {
+                // like OneConfig does at startup, drop a saved value that isn't a volume
+                if (node != null && node.get() !is Number) tree.remove(node.id)
                 tree.put(volumeProperty(location, key))
             } else if (key != null) {
                 node.addMetadata("titleKey", key)
