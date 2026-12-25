@@ -43,6 +43,15 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     @JvmField
     var removeVolumeCap: Boolean = false
 
+    //? if 1.8.9 {
+    /*@Switch(
+        title = "Instant Block Place Sounds",
+        description = "Removes the delay on block place sounds caused by high ping.",
+        subcategory = "Latency"
+    )
+    var instantPlaceSounds = true
+    *///?}
+
     private var preview: SoundInstance? = null
 
     override fun makeTree(): Tree {
