@@ -46,7 +46,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", SoundTweaks.NAME, Cat
     //? if 1.8.9 {
     /*@Switch(
         title = "Instant Block Place Sounds",
-        description = "Plays the place sound right away instead of waiting for the server.\nHelps on high ping.",
+        description = "Removes the delay on block place sounds caused by high ping.",
         subcategory = "Latency"
     )
     var instantPlaceSounds = true
