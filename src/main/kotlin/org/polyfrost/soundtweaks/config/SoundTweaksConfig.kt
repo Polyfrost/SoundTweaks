@@ -109,7 +109,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", "/assets/soundtweaks/
                     Notifications.error("SoundTweaks", "Failed to play sound $location")
                     SoundTweaks.LOGGER.warn("Failed to play sound {}", location, it)
                 }
-            })
+            }, sound = null)
         }
     }
 

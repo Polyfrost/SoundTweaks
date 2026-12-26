@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated to OneConfig 1.12.1
 - Raised the minimum Fabric Loader version to 0.19.5
+- The sound preview buttons no longer play a click sound over the previewed sound
 
 ## [1.0.4] - 2026-12-24
 
