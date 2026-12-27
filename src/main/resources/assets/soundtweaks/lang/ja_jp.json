@@ -1,0 +1,9 @@
+{
+  "soundtweaks.config.enabled": "有効化",
+  "soundtweaks.config.remove-volume-cap": "音量上限を解除",
+  "soundtweaks.config.remove-volume-cap.description": "Minecraftの音量100%の上限を超えて再生できるようにします。\nすでに鳴っている音を大きくするには再起動が必要です。",
+  "soundtweaks.config.instant-place-sounds": "ブロック設置音を即時再生",
+  "soundtweaks.config.instant-place-sounds.description": "pingが高いときに起きる、ブロック設置音の遅れを取り除きます。",
+  "soundtweaks.config.category.general": "一般",
+  "soundtweaks.config.category.latency": "遅延"
+}
