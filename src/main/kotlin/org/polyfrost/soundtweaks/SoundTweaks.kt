@@ -35,7 +35,7 @@ object SoundTweaks : ModInitializer {
         val existing = config
         if (existing != null) {
             existing.preload()
-            existing.refreshTitleKeys()
+            existing.refreshSounds()
             return
         }
         config = SoundTweaksConfig().also { it.preload() }

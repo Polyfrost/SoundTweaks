@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Raised the minimum Fabric Loader version to 0.19.5
 - The sound preview buttons no longer play a click sound over the previewed sound
 
+### Fixed
+
+- Fixed sounds from a newly enabled resource pack having no slider until the game was restarted
+
 ## [1.0.4] - 2026-12-24
 
 ### Added
