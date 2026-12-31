@@ -31,24 +31,24 @@ import org.polyfrost.soundtweaks.SoundTweaks.volumes
 
 class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", "/assets/soundtweaks/soundtweaks_dark.svg", SoundTweaks.NAME, Category.QOL) {
     @Switch(
-        title = "Enabled",
-        subcategory = "General"
+        title = "soundtweaks.config.enabled",
+        subcategory = "soundtweaks.config.category.general"
     )
     var enabled = true
 
     @Switch(
-        title = "Remove Volume Cap",
-        description = "Allows sounds to bypass Minecraft's 100% volume limit.\nAlready played sounds require a restart to become louder.",
-        subcategory = "General"
+        title = "soundtweaks.config.remove-volume-cap",
+        description = "soundtweaks.config.remove-volume-cap.description",
+        subcategory = "soundtweaks.config.category.general"
     )
     @JvmField
     var removeVolumeCap: Boolean = false
 
     //? if 1.8.9 {
     /*@Switch(
-        title = "Instant Block Place Sounds",
-        description = "Removes the delay on block place sounds caused by high ping.",
-        subcategory = "Latency"
+        title = "soundtweaks.config.instant-place-sounds",
+        description = "soundtweaks.config.instant-place-sounds.description",
+        subcategory = "soundtweaks.config.category.latency"
     )
     var instantPlaceSounds = true
     *///?}

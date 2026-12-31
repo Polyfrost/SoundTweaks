@@ -1,0 +1,9 @@
+{
+  "soundtweaks.config.enabled": "Enabled",
+  "soundtweaks.config.remove-volume-cap": "Remove Volume Cap",
+  "soundtweaks.config.remove-volume-cap.description": "Allows sounds to bypass Minecraft's 100% volume limit.\nAlready played sounds require a restart to become louder.",
+  "soundtweaks.config.instant-place-sounds": "Instant Block Place Sounds",
+  "soundtweaks.config.instant-place-sounds.description": "Removes the delay on block place sounds caused by high ping.",
+  "soundtweaks.config.category.general": "General",
+  "soundtweaks.config.category.latency": "Latency"
+}
