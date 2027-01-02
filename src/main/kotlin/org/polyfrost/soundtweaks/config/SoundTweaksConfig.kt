@@ -19,6 +19,7 @@ import org.polyfrost.oneconfig.api.config.v1.Properties
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Visualizer
+import org.polyfrost.oneconfig.api.config.v1.addDependency
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.config.v1.dsl.category
 import org.polyfrost.oneconfig.api.config.v1.dsl.subcategory
@@ -54,6 +55,10 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", "/assets/soundtweaks/
     *///?}
 
     private var preview: SoundInstance? = null
+
+    init {
+        disableAllUnless("enabled")
+    }
 
     override fun makeTree(): Tree {
         // the options of another profile are built from these, and it may have no volume saved for every sound
@@ -146,6 +151,7 @@ class SoundTweaksConfig : Config("${SoundTweaks.ID}.json", "/assets/soundtweaks/
                 // like OneConfig does at startup, drop a saved value that isn't a volume
                 if (node?.get() !is Number) tree.remove(id)
                 tree.put(volumeProperty(location, key))
+                tree.addDependency(id, "enabled")
             } else if (key != null) {
                 node.addMetadata("titleKey", key)
             } else {
